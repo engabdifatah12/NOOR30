@@ -25,9 +25,13 @@ const App = {
       sessionStorage.getItem("noor30.selectedDate") || Storage.dateKey();
     this.bindGlobal();
     this.setupInstall();
+    this.applyLanguage();
+    this.applyThemeToDocument();
     if (this.state.currentUserId && Storage.getUser(this.state.currentUserId)) {
       this.showApp();
-    } else this.showAuth();
+    } else {
+      this.showAuth();
+    }
     this.startNotifications();
     const connectionStatus = document.getElementById("connection-status");
     if (connectionStatus) {
@@ -61,6 +65,8 @@ const App = {
     document
       .getElementById("login-form")
       .addEventListener("submit", (e) => this.login(e));
+    const loginUser = document.getElementById("login-username");
+    if (loginUser) loginUser.addEventListener("input", () => this.updateLoginWelcome());
     document
       .getElementById("register-form")
       .addEventListener("submit", (e) => this.register(e));
@@ -76,7 +82,7 @@ const App = {
 
     document.addEventListener("click", (event) => {
       const target = event.target.closest(
-        "[data-page], #theme-btn, #language-btn, #notification-top-btn, #sidebar-backdrop, #install-btn, #install-modal-close",
+        "[data-page], #theme-btn, #auth-theme-btn, #language-btn, #auth-language-btn, #notification-top-btn, #sidebar-backdrop, #install-btn, #install-btn-auth, #install-modal-close",
       );
       if (!target) return;
 
@@ -88,7 +94,7 @@ const App = {
         this.toggleTheme();
         return;
       }
-      if (target.id === "language-btn") {
+      if (target.id === "language-btn" || target.id === "auth-language-btn") {
         this.toggleLanguage();
         return;
       }
@@ -109,8 +115,6 @@ const App = {
         this.toggleMobileMenu(false);
       }
     });
-    const authInstall = document.getElementById("install-btn-auth");
-    if (authInstall) authInstall.addEventListener("click", () => this.handleInstallClick());
     document
       .getElementById("modal-cancel")
       .addEventListener("click", () => this.closeModal());
@@ -181,7 +185,17 @@ const App = {
   showAuth() {
     document.getElementById("auth-screen").classList.remove("hidden");
     document.getElementById("app-shell").classList.add("hidden");
+    this.applyLanguage();
     this.applyThemeToDocument();
+    this.updateInstallButton?.();
+    this.updateLoginWelcome();
+  },
+  updateLoginWelcome() {
+    const el = document.getElementById("login-welcome");
+    const input = document.getElementById("login-username");
+    if (!el || !input) return;
+    const name = input.value.trim();
+    el.textContent = name ? `${this.T("welcomeBack")} ${name}` : "";
   },
   showApp() {
     this.state = Storage.load();
@@ -226,18 +240,26 @@ const App = {
     document
       .querySelectorAll("[data-i18n]")
       .forEach((el) => (el.textContent = this.T(el.dataset.i18n)));
-    const languageButton = document.getElementById("language-btn");
-    languageButton.textContent = lang === "en" ? "SO" : "EN";
-    languageButton.title =
-      lang === "en" ? "Switch to Somali" : "Switch to English";
+    const label = lang === "en" ? "SO" : "EN";
+    const title = lang === "en" ? "Switch to Somali" : "Switch to English";
+    ["language-btn", "auth-language-btn"].forEach((id) => {
+      const b = document.getElementById(id);
+      if (!b) return;
+      b.textContent = label;
+      b.title = title;
+      b.setAttribute("aria-label", title);
+    });
     const activePage = document.querySelector(".page.active");
     if (activePage) {
       const pageName = activePage.id.replace("page-", "");
-      document.getElementById("page-title").textContent = this.T(pageName);
+      const titleEl = document.getElementById("page-title");
+      if (titleEl) titleEl.textContent = this.T(pageName);
     }
     const info = Storage.challengeInfo(this.state);
-    document.getElementById("topbar-day").textContent =
-      `${this.T("day")} ${info.day} ${this.T("of")} 30`;
+    const topbarDay = document.getElementById("topbar-day");
+    if (topbarDay) topbarDay.textContent = `${this.T("day")} ${info.day} ${this.T("of")} 30`;
+    this.updateInstallButton?.();
+    this.updateLoginWelcome?.();
   },
   toggleLanguage() {
     this.state = Storage.load();

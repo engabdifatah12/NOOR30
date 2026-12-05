@@ -1,0 +1,160 @@
+@media (max-width: 1050px) {
+  .sidebar {
+    width: 220px;
+  }
+  .workspace {
+    margin-left: 220px;
+  }
+  .grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .sidebar {
+    transform: translateX(-100%);
+    transition: transform 0.2s;
+    width: 250px;
+  }
+  .sidebar.open {
+    transform: translateX(0);
+    box-shadow: 12px 0 30px rgba(15, 23, 42, 0.18);
+  }
+  .workspace {
+    margin-left: 0;
+  }
+  .topbar {
+    height: 60px;
+    padding: 0 14px;
+  }
+  .topbar h1 {
+    font-size: 17px;
+  }
+  .topbar-actions {
+    gap: 4px;
+  }
+  .topbar-actions #notification-top-btn {
+    display: none;
+  }
+  .mobile-only {
+    display: block;
+    margin-right: 8px;
+  }
+  .main-content {
+    padding: 18px 14px 90px;
+  }
+  .bottom-nav {
+    display: grid;
+    position: fixed;
+    z-index: 35;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 68px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    grid-template-columns: repeat(5, 1fr);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .bottom-item {
+    border: 0;
+    background: none;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+  }
+  .bottom-item span {
+    font-size: 18px;
+  }
+  .bottom-item small {
+    font-size: 10px;
+  }
+  .bottom-item.active {
+    color: var(--primary);
+  }
+  .welcome {
+    align-items: flex-start;
+  }
+  .welcome h2 {
+    font-size: 20px;
+  }
+  .grid-2,
+  .grid-3,
+  .grid-4 {
+    grid-template-columns: 1fr;
+  }
+  .prayer-grid {
+    grid-template-columns: 1fr;
+  }
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+  .history-row {
+    grid-template-columns: 1fr auto;
+  }
+  .history-row > span:nth-child(2) {
+    display: none;
+  }
+  .calendar-grid {
+    gap: 5px;
+  }
+  .calendar-day {
+    border-radius: 8px;
+  }
+  .section-toolbar {
+    align-items: flex-start;
+  }
+  .toolbar-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .toast-container {
+    left: 14px;
+    right: 14px;
+    bottom: 82px;
+  }
+  .toast {
+    max-width: none;
+  }
+  .auth-card {
+    padding: 24px 18px;
+  }
+  .auth-logo {
+    width: 140px;
+    height: 140px;
+  }
+  .install-app-btn {
+    padding: 0 8px;
+  }
+  .install-app-btn span[aria-hidden="true"] {
+    display: none;
+  }
+}
+@media (max-width: 390px) {
+  .topbar-actions #language-btn {
+    padding: 0 8px;
+  }
+  .calendar-grid {
+    gap: 3px;
+  }
+  .calendar-day {
+    font-size: 12px;
+  }
+  .quick-grid {
+    grid-template-columns: 1fr;
+  }
+  .prayer-options {
+    grid-template-columns: 1fr;
+  }
+  .install-app-btn span[data-i18n="installApp"] {
+    font-size: 11px;
+  }
+  .install-app-btn {
+    height: 36px;
+  }
+}

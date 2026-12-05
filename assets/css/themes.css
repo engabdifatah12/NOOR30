@@ -1,0 +1,23 @@
+html[data-theme="dark"] {
+  --light-bg: #111827;
+  --surface: #1f2937;
+  --text: #f8fafc;
+  --border: #374151;
+  --muted: #94a3b8;
+  --navy: #0f172a;
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+}
+html[data-theme="dark"] .auth-screen {
+  background: linear-gradient(135deg, #111827, #172554);
+}
+html[data-theme="dark"] .topbar {
+  background: rgba(31, 41, 55, 0.94);
+}
+html[data-theme="dark"] .toast {
+  background: #334155;
+}
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+  color-scheme: dark;
+}

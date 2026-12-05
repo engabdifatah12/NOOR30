@@ -25,10 +25,12 @@
   <body>
     <div id="auth-screen" class="auth-screen">
       <main class="auth-card">
+        <div class="auth-card-top">
+          <button id="auth-theme-btn" class="icon-btn" type="button" aria-label="Toggle theme">◐</button>
+        </div>
         <img src="assets/images/logo.svg" alt="NOOR30" class="auth-logo" />
-        <p class="tagline" data-i18n="tagline">
-          30 Days of Worship &amp; Spiritual Growth
-        </p>
+        <p class="tagline" data-i18n="tagline">Nooro30 &amp; App</p>
+        <div class="auth-install-row"><button id="install-btn-auth" class="compact-btn hidden" type="button" data-i18n="installApp">Install App</button></div>
 
         <div class="auth-tabs" role="tablist">
           <button
@@ -72,12 +74,6 @@
               ◉
             </button>
           </div>
-          <label class="check-row"
-            ><input id="remember-me" type="checkbox" /><span
-              data-i18n="remember"
-              >Remember Me</span
-            ></label
-          >
           <button class="btn primary full" type="submit" data-i18n="login">
             Login
           </button>
@@ -188,6 +184,9 @@
             <small id="topbar-day">Day 1 of 30</small>
           </div>
           <div class="topbar-actions">
+            <button id="install-btn" class="compact-btn hidden" aria-label="Install app" data-i18n="installApp">
+              Install App
+            </button>
             <button id="language-btn" class="compact-btn" aria-label="Language">
               EN
             </button>
@@ -251,6 +250,15 @@
           ><button id="modal-confirm" class="btn danger" data-i18n="confirm">
             Confirm
           </button>
+        </div>
+      </div>
+    </div>
+    <div id="install-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="install-modal-title">
+      <div class="modal-card">
+        <h2 id="install-modal-title" data-i18n="installApp">Install App</h2>
+        <div id="install-modal-body" class="modal-body"></div>
+        <div class="modal-actions">
+          <button id="install-modal-close" class="btn primary" data-i18n="close">Close</button>
         </div>
       </div>
     </div>

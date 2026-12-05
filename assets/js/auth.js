@@ -54,12 +54,13 @@ const Auth = {
     };
     state.users.push(user);
     state.currentUserId = user.id;
-    state.rememberedUserId = user.id;
+    state.rememberedUserId = null;
     state.records[user.id] = {};
     Storage.save(state);
+    this.setSession(user.id);
     return { ok: true, user };
   },
-  async login(username, password, remember) {
+  async login(username, password) {
     const state = Storage.load();
     const user = state.users.find(
       (u) => u.username === username.trim().toLowerCase(),
@@ -69,8 +70,9 @@ const Auth = {
     if (hash !== user.passwordHash)
       return { ok: false, message: "Invalid username or password." };
     state.currentUserId = user.id;
-    state.rememberedUserId = remember ? user.id : null;
+    state.rememberedUserId = null;
     Storage.save(state);
+    this.setSession(user.id);
     return { ok: true, user };
   },
   logout() {
@@ -78,12 +80,35 @@ const Auth = {
     state.currentUserId = null;
     state.rememberedUserId = null;
     Storage.save(state);
+    this.clearSession();
   },
   switchAccount(id) {
     const state = Storage.load();
     if (!state.users.some((u) => u.id === id)) return false;
     state.currentUserId = id;
-    state.rememberedUserId = id;
+    state.rememberedUserId = null;
+    this.setSession(id);
     return Storage.save(state);
+  },
+  sessionKey: "noor30.session.v1",
+  setSession(userId) {
+    try {
+      sessionStorage.setItem(this.sessionKey, JSON.stringify({ userId, ts: Date.now() }));
+    } catch (e) {}
+  },
+  getSession() {
+    try {
+      const raw = sessionStorage.getItem(this.sessionKey);
+      if (!raw) return null;
+      const data = JSON.parse(raw);
+      return data && typeof data.userId === "string" ? data : null;
+    } catch (e) {
+      return null;
+    }
+  },
+  clearSession() {
+    try {
+      sessionStorage.removeItem(this.sessionKey);
+    } catch (e) {}
   },
 };

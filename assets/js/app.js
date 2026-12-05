@@ -7,19 +7,24 @@ const App = {
     if ("serviceWorker" in navigator)
       navigator.serviceWorker.register("./sw.js").catch(() => {});
     this.state = Storage.load();
-    const remembered = this.state.rememberedUserId;
-    if (
-      !this.state.currentUserId &&
-      remembered &&
-      this.state.users.some((u) => u.id === remembered)
-    )
-      this.state.currentUserId = remembered;
+    // Security: never auto-authenticate from persisted flags.
+    this.state.rememberedUserId = null;
+    this.state.currentUserId = null;
     Storage.save(this.state);
+
+    const session = Auth.getSession();
+    if (session && this.state.users.some((u) => u.id === session.userId)) {
+      this.state.currentUserId = session.userId;
+    } else {
+      Auth.clearSession();
+    }
+
     document.documentElement.dataset.theme =
       this.state.globalSettings.theme || "light";
     this.selectedDate =
       sessionStorage.getItem("noor30.selectedDate") || Storage.dateKey();
     this.bindGlobal();
+    this.setupInstall();
     if (this.state.currentUserId && Storage.getUser(this.state.currentUserId)) {
       this.showApp();
     } else this.showAuth();
@@ -48,7 +53,9 @@ const App = {
     document.querySelectorAll(".password-toggle").forEach((b) =>
       b.addEventListener("click", () => {
         const i = b.previousElementSibling;
-        i.type = i.type === "password" ? "text" : "password";
+        const show = i.type === "password";
+        i.type = show ? "text" : "password";
+        b.setAttribute("aria-label", show ? "Hide password" : "Show password");
       }),
     );
     document
@@ -69,7 +76,7 @@ const App = {
 
     document.addEventListener("click", (event) => {
       const target = event.target.closest(
-        "[data-page], #theme-btn, #language-btn, #notification-top-btn, #sidebar-backdrop",
+        "[data-page], #theme-btn, #language-btn, #notification-top-btn, #sidebar-backdrop, #install-btn, #install-modal-close",
       );
       if (!target) return;
 
@@ -77,7 +84,7 @@ const App = {
         this.toggleMobileMenu(false);
         return;
       }
-      if (target.id === "theme-btn") {
+      if (target.id === "theme-btn" || target.id === "auth-theme-btn") {
         this.toggleTheme();
         return;
       }
@@ -89,11 +96,21 @@ const App = {
         this.navigate("notifications");
         return;
       }
+      if (target.id === "install-btn" || target.id === "install-btn-auth") {
+        this.handleInstallClick();
+        return;
+      }
+      if (target.id === "install-modal-close") {
+        this.closeInstallModal();
+        return;
+      }
       if (target.dataset.page) {
         this.navigate(target.dataset.page);
         this.toggleMobileMenu(false);
       }
     });
+    const authInstall = document.getElementById("install-btn-auth");
+    if (authInstall) authInstall.addEventListener("click", () => this.handleInstallClick());
     document
       .getElementById("modal-cancel")
       .addEventListener("click", () => this.closeModal());
@@ -151,7 +168,6 @@ const App = {
       const r = await Auth.login(
         document.getElementById("login-username").value,
         document.getElementById("login-password").value,
-        document.getElementById("remember-me").checked,
       );
       if (r.ok) {
         this.state = Storage.load();
@@ -165,6 +181,7 @@ const App = {
   showAuth() {
     document.getElementById("auth-screen").classList.remove("hidden");
     document.getElementById("app-shell").classList.add("hidden");
+    this.applyThemeToDocument();
   },
   showApp() {
     this.state = Storage.load();
@@ -177,17 +194,24 @@ const App = {
       .charAt(0)
       .toUpperCase();
     this.applyLanguage();
-    const themeButton = document.getElementById("theme-btn");
-    if (themeButton) {
-      themeButton.textContent =
-        this.state.globalSettings.theme === "dark" ? "☀" : "◐";
-      themeButton.title =
-        this.state.globalSettings.theme === "dark"
-          ? "Switch to light mode"
-          : "Switch to dark mode";
-    }
+    this.applyThemeToDocument();
     this.renderAll();
     this.navigate("dashboard");
+  },
+  applyThemeToDocument() {
+    const theme = this.state?.globalSettings?.theme || "light";
+    document.documentElement.dataset.theme = theme;
+    const label = theme === "dark" ? "Switch to light mode" : "Switch to dark mode";
+    ["theme-btn", "auth-theme-btn"].forEach((id) => {
+      const b = document.getElementById(id);
+      if (!b) return;
+      b.textContent = theme === "dark" ? "☀" : "◐";
+      b.title = label;
+      b.setAttribute("aria-label", label);
+      b.setAttribute("aria-pressed", theme === "dark" ? "true" : "false");
+    });
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", theme === "dark" ? "#0f172a" : "#0f766e");
   },
   T(key) {
     return (
@@ -228,14 +252,7 @@ const App = {
     this.state.globalSettings.theme =
       this.state.globalSettings.theme === "dark" ? "light" : "dark";
     Storage.save(this.state);
-    document.documentElement.dataset.theme = this.state.globalSettings.theme;
-    const themeButton = document.getElementById("theme-btn");
-    themeButton.textContent =
-      this.state.globalSettings.theme === "dark" ? "☀" : "◐";
-    themeButton.title =
-      this.state.globalSettings.theme === "dark"
-        ? "Switch to light mode"
-        : "Switch to dark mode";
+    this.applyThemeToDocument();
     this.toast(
       this.state.globalSettings.theme === "dark"
         ? "Dark mode enabled"
@@ -494,7 +511,7 @@ const App = {
         ),
       );
     document
-      .querySelectorAll("[data-reset_counter]")
+      .querySelectorAll("[data-reset-counter]")
       .forEach((b) =>
         b.addEventListener("click", () =>
           this.confirmModal("Reset counter", "Reset this counter to 0?", () =>
@@ -971,8 +988,10 @@ const App = {
       b.textContent = u.fullName + (u.id === this.user.id ? " (Current)" : "");
       b.addEventListener("click", () => {
         if (u.id !== this.user.id) {
-          Auth.switchAccount(u.id);
-          location.reload();
+          this.confirmModal("Switch Account", "Switch to this local account? You will need to log in again after closing the app.", () => {
+            Auth.switchAccount(u.id);
+            location.reload();
+          });
         }
       });
       list.appendChild(b);
@@ -1118,6 +1137,115 @@ const App = {
     backdrop?.classList.toggle("visible", shouldOpen);
     backdrop?.setAttribute("aria-hidden", shouldOpen ? "false" : "true");
     document.body.classList.toggle("menu-open", shouldOpen);
+  },
+  setupInstall() {
+    this.deferredInstallPrompt = null;
+    const btn = document.getElementById("install-btn");
+    if (!btn) return;
+    const update = () => this.updateInstallButton();
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      this.deferredInstallPrompt = e;
+      update();
+    });
+    window.addEventListener("appinstalled", () => {
+      this.deferredInstallPrompt = null;
+      this.toast("NOOR30 installed successfully");
+      update();
+    });
+    if (window.matchMedia) {
+      const mq = window.matchMedia("(display-mode: standalone)");
+      const handler = () => update();
+      if (mq.addEventListener) mq.addEventListener("change", handler);
+      else if (mq.addListener) mq.addListener(handler);
+    }
+    update();
+  },
+  isStandalone() {
+    return (
+      window.matchMedia?.("(display-mode: standalone)")?.matches ||
+      window.navigator.standalone === true
+    );
+  },
+  isIos() {
+    return /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  },
+  updateInstallButton() {
+    const buttons = [document.getElementById("install-btn"), document.getElementById("install-btn-auth")].filter(Boolean);
+    if (!buttons.length) return;
+    const standalone = this.isStandalone();
+    buttons.forEach((btn) => {
+      if (standalone) {
+        btn.classList.add("hidden");
+        btn.disabled = true;
+      } else {
+        btn.classList.remove("hidden");
+        btn.disabled = false;
+        btn.textContent = this.T("installApp") || "Install App";
+      }
+    });
+  },
+  async handleInstallClick() {
+    if (this.isStandalone()) {
+      this.toast("NOOR30 is already installed");
+      this.updateInstallButton();
+      return;
+    }
+    if (this.deferredInstallPrompt) {
+      this.deferredInstallPrompt.prompt();
+      try {
+        const choice = await this.deferredInstallPrompt.userChoice;
+        if (choice?.outcome === "accepted") {
+          this.toast("Install prompt accepted");
+        } else {
+          this.toast("Install prompt dismissed");
+        }
+      } catch (e) {
+        this.toast("Install prompt could not be completed", "error");
+      }
+      this.deferredInstallPrompt = null;
+      this.updateInstallButton();
+      return;
+    }
+    this.showInstallInstructions();
+  },
+  showInstallInstructions() {
+    const body = document.getElementById("install-modal-body");
+    const title = document.getElementById("install-modal-title");
+    if (!body || !title) return;
+    title.textContent = this.T("installApp") || "Install App";
+    const isIos = this.isIos();
+    const isAndroid = /android/i.test(navigator.userAgent);
+    let html = "";
+    if (isIos) {
+      html = `<p>On iPhone/iPad, Safari does not support the automatic install prompt.</p>
+        <ul>
+          <li>Open NOOR30 in Safari.</li>
+          <li>Tap the Share button.</li>
+          <li>Choose <strong>Add to Home Screen</strong>.</li>
+          <li>Open it from your Home Screen for app mode.</li>
+        </ul>`;
+    } else if (isAndroid) {
+      html = `<p>If the install prompt is not available in this browser:</p>
+        <ul>
+          <li>Open the browser menu (⋮).</li>
+          <li>Tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.</li>
+          <li>Use Chrome for the best PWA install support.</li>
+        </ul>`;
+    } else {
+      html = `<p>This browser may not support one-click PWA installation.</p>
+        <ul>
+          <li>On desktop Chrome/Edge, use the install icon in the address bar or browser menu.</li>
+          <li>On unsupported browsers, bookmark this page for quick access.</li>
+        </ul>`;
+    }
+    html += `<p class="muted">NOOR30 works offline after it has been opened once and cached by the service worker.</p>`;
+    body.innerHTML = html;
+    document.getElementById("install-modal").classList.remove("hidden");
+  },
+  closeInstallModal() {
+    document.getElementById("install-modal")?.classList.add("hidden");
   },
 };
 document.addEventListener("DOMContentLoaded", () => App.init());

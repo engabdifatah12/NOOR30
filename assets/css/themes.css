@@ -1,23 +1,157 @@
 html[data-theme="dark"] {
-  --light-bg: #111827;
-  --surface: #1f2937;
-  --text: #f8fafc;
-  --border: #374151;
-  --muted: #94a3b8;
-  --navy: #0f172a;
-  --shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  --light-bg: #0b1220;
+  --surface: #111827;
+  --text: #f1f5f9;
+  --border: #334155;
+  --muted: #9fb0c4;
+  --navy: #020617;
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --primary: #14b8a6;
+  --gold: #f0c24a;
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+}
+html[data-theme="dark"] body {
+  background: var(--light-bg);
+  color: var(--text);
 }
 html[data-theme="dark"] .auth-screen {
-  background: linear-gradient(135deg, #111827, #172554);
+  background: linear-gradient(135deg, #0b1220, #13263a);
 }
 html[data-theme="dark"] .topbar {
-  background: rgba(31, 41, 55, 0.94);
+  background: rgba(17, 24, 39, 0.94);
 }
 html[data-theme="dark"] .toast {
-  background: #334155;
+  background: #1e293b;
+  color: #f8fafc;
 }
 html[data-theme="dark"] input,
 html[data-theme="dark"] select,
-html[data-theme="dark"] textarea {
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] .field-input {
+  background: #0f172a;
+  color: #f1f5f9;
+  border-color: #475569;
   color-scheme: dark;
+}
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+  color: #8ea1b7;
+}
+html[data-theme="dark"] .auth-card,
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .sidebar,
+html[data-theme="dark"] .modal-card,
+html[data-theme="dark"] .bottom-nav {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+}
+html[data-theme="dark"] .auth-tabs {
+  background: #0f172a;
+}
+html[data-theme="dark"] .auth-tab {
+  color: var(--muted);
+}
+html[data-theme="dark"] .auth-tab.active {
+  background: #1e293b;
+  color: #5eead4;
+}
+html[data-theme="dark"] .btn.secondary,
+html[data-theme="dark"] .icon-btn,
+html[data-theme="dark"] .compact-btn,
+html[data-theme="dark"] .counter-controls button,
+html[data-theme="dark"] .quick-grid button,
+html[data-theme="dark"] .calendar-day {
+  background: #0f172a;
+  color: var(--text);
+  border-color: #475569;
+}
+html[data-theme="dark"] .btn.primary,
+html[data-theme="dark"] .counter-controls .increment {
+  color: #042f2e;
+  background: #2dd4bf;
+  border-color: #2dd4bf;
+}
+html[data-theme="dark"] .btn.danger {
+  color: #fff;
+  background: #dc2626;
+}
+html[data-theme="dark"] .nav-item {
+  color: #cbd5e1;
+}
+html[data-theme="dark"] .nav-item.active,
+html[data-theme="dark"] .nav-item:hover {
+  background: rgba(45, 212, 191, 0.12);
+  color: #5eead4;
+}
+html[data-theme="dark"] .activity-icon {
+  background: rgba(45, 212, 191, 0.14);
+  color: #5eead4;
+}
+html[data-theme="dark"] .status.complete {
+  background: rgba(34, 197, 94, 0.16);
+  color: #86efac;
+}
+html[data-theme="dark"] .status.partial {
+  background: rgba(245, 158, 11, 0.16);
+  color: #fcd34d;
+}
+html[data-theme="dark"] .status.missed {
+  background: rgba(239, 68, 68, 0.16);
+  color: #fca5a5;
+}
+html[data-theme="dark"] .status.upcoming {
+  background: rgba(148, 163, 184, 0.14);
+  color: #cbd5e1;
+}
+html[data-theme="dark"] .calendar-day.completed {
+  background: rgba(34, 197, 94, 0.14);
+  color: #86efac;
+}
+html[data-theme="dark"] .calendar-day.partial {
+  background: rgba(245, 158, 11, 0.14);
+  color: #fcd34d;
+}
+html[data-theme="dark"] .calendar-day.missed {
+  background: rgba(239, 68, 68, 0.14);
+  color: #fca5a5;
+}
+html[data-theme="dark"] .calendar-day.upcoming {
+  color: #94a3b8;
+}
+html[data-theme="dark"] .progress {
+  background: #334155;
+}
+html[data-theme="dark"] .check-row-card,
+html[data-theme="dark"] .prayer-option,
+html[data-theme="dark"] .setting-row,
+html[data-theme="dark"] .data-table th,
+html[data-theme="dark"] .data-table td {
+  border-color: #334155;
+}
+html[data-theme="dark"] .toggle {
+  background: #475569;
+}
+html[data-theme="dark"] .toggle span {
+  background: #f8fafc;
+}
+html[data-theme="dark"] .toggle.active {
+  background: #2dd4bf;
+}
+html[data-theme="dark"] .modal {
+  background: rgba(2, 6, 23, 0.68);
+}
+html[data-theme="dark"] .sidebar-backdrop {
+  background: rgba(2, 6, 23, 0.55);
+}
+html[data-theme="dark"] a {
+  color: #5eead4;
+}
+html[data-theme="dark"] .bottom-item {
+  color: #94a3b8;
+}
+html[data-theme="dark"] .bottom-item.active {
+  color: #5eead4;
 }

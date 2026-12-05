@@ -39,7 +39,6 @@ window.TRANSLATIONS = {
     quran: "Quran Reading",
     prayers: "Five Daily Prayers",
     adhkar: "Daily Adhkar",
-    installApp: "Install App",
   },
   so: {
     tagline: "30 Maalmood oo Cibaado iyo Kobaca Ruuxa",
@@ -81,6 +80,5 @@ window.TRANSLATIONS = {
     quran: "Akhriska Qur’aanka",
     prayers: "Shanta Salaadood",
     adhkar: "Xusuusta Maalinlaha",
-    installApp: "Ku rakib App-ka",
   },
 };

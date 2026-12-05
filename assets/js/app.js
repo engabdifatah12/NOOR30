@@ -3,8 +3,6 @@ const App = {
   user: null,
   selectedDate: null,
   notificationsTimer: null,
-  deferredInstallPrompt: null,
-  installInitialized: false,
   init() {
     if ("serviceWorker" in navigator)
       navigator.serviceWorker.register("./sw.js").catch(() => {});
@@ -38,7 +36,6 @@ const App = {
       window.addEventListener("online", updateConnectionStatus);
       window.addEventListener("offline", updateConnectionStatus);
     }
-    this.initPWAInstall();
   },
   bindGlobal() {
     document
@@ -68,33 +65,38 @@ const App = {
     );
     document
       .getElementById("menu-btn")
-      .addEventListener("click", () =>
-        document.querySelector(".sidebar").classList.toggle("open"),
+      .addEventListener("click", () => this.toggleMobileMenu());
+
+    document.addEventListener("click", (event) => {
+      const target = event.target.closest(
+        "[data-page], #theme-btn, #language-btn, #notification-top-btn, #sidebar-backdrop",
       );
-    document.querySelectorAll("[data-page]").forEach((b) =>
-      b.addEventListener("click", () => {
-        if (b.dataset.page) this.navigate(b.dataset.page);
-        document.querySelector(".sidebar").classList.remove("open");
-      }),
-    );
-    document
-      .getElementById("theme-btn")
-      .addEventListener("click", () => this.toggleTheme());
-    document
-      .getElementById("language-btn")
-      .addEventListener("click", () => this.toggleLanguage());
-    document
-      .getElementById("notification-top-btn")
-      .addEventListener("click", () => this.navigate("notifications"));
+      if (!target) return;
+
+      if (target.id === "sidebar-backdrop") {
+        this.toggleMobileMenu(false);
+        return;
+      }
+      if (target.id === "theme-btn") {
+        this.toggleTheme();
+        return;
+      }
+      if (target.id === "language-btn") {
+        this.toggleLanguage();
+        return;
+      }
+      if (target.id === "notification-top-btn") {
+        this.navigate("notifications");
+        return;
+      }
+      if (target.dataset.page) {
+        this.navigate(target.dataset.page);
+        this.toggleMobileMenu(false);
+      }
+    });
     document
       .getElementById("modal-cancel")
       .addEventListener("click", () => this.closeModal());
-    ["install-app-btn", "install-auth-btn"]
-      .map((id) => document.getElementById(id))
-      .filter(Boolean)
-      .forEach((button) =>
-        button.addEventListener("click", () => this.handleInstallClick()),
-      );
     window.addEventListener("storage", () => {
       if (App.state) App.renderAll();
     });
@@ -136,7 +138,8 @@ const App = {
         document.getElementById("register-password").value,
       );
       if (r.ok) {
-        this.init();
+        this.state = Storage.load();
+        this.showApp();
       } else this.toast(r.message, "error");
     } catch (err) {
       this.toast(err.message, "error");
@@ -1105,97 +1108,16 @@ const App = {
         })[c],
     );
   },
-  initPWAInstall() {
-    if (this.installInitialized) return;
-    this.installInitialized = true;
-
-    const updateInstallButton = () => {
-      const installed = this.isAppInstalled();
-      ["install-app-btn", "install-auth-btn"]
-        .map((id) => document.getElementById(id))
-        .filter(Boolean)
-        .forEach((button) => {
-          if (installed) {
-            button.classList.add("hidden");
-          } else {
-            button.classList.remove("hidden");
-          }
-        });
-    };
-
-    window.addEventListener("beforeinstallprompt", (event) => {
-      event.preventDefault();
-      this.deferredInstallPrompt = event;
-      updateInstallButton();
-    });
-
-    window.addEventListener("appinstalled", () => {
-      this.deferredInstallPrompt = null;
-      localStorage.setItem("noor30.installed", "true");
-      updateInstallButton();
-      this.toast("NOOR30 installed successfully");
-    });
-
-    window
-      .matchMedia("(display-mode: standalone)")
-      .addEventListener?.("change", updateInstallButton);
-    document.addEventListener("DOMContentLoaded", updateInstallButton);
-    updateInstallButton();
-  },
-
-  isAppInstalled() {
-    const standalone = window.matchMedia("(display-mode: standalone)").matches;
-    const iosStandalone = window.navigator.standalone === true;
-    return (
-      standalone ||
-      iosStandalone ||
-      localStorage.getItem("noor30.installed") === "true"
-    );
-  },
-
-  isIOS() {
-    return (
-      /iphone|ipad|ipod/i.test(window.navigator.userAgent) &&
-      !window.navigator.standalone
-    );
-  },
-
-  async handleInstallClick() {
-    if (this.isAppInstalled()) {
-      this.toast("NOOR30 is already installed");
-      return;
-    }
-
-    if (this.deferredInstallPrompt) {
-      this.deferredInstallPrompt.prompt();
-      const choice = await this.deferredInstallPrompt.userChoice;
-      if (choice.outcome === "accepted") {
-        localStorage.setItem("noor30.installPrompted", "true");
-      }
-      this.deferredInstallPrompt = null;
-      return;
-    }
-
-    if (this.isIOS()) {
-      this.confirmModalWithFields(
-        "Install NOOR30",
-        "Add NOOR30 to your iPhone or iPad Home Screen:",
-        `<ol class="install-instructions"><li>Open NOOR30 in Safari.</li><li>Tap the <strong>Share</strong> button.</li><li>Choose <strong>Add to Home Screen</strong>.</li><li>Tap <strong>Add</strong>.</li></ol>`,
-        () => this.closeModal(),
-      );
-      document.getElementById("modal-confirm").textContent = "Done";
-      document.getElementById("modal-cancel").classList.add("hidden");
-      return;
-    }
-
-    this.confirmModalWithFields(
-      "Install NOOR30",
-      "Installation is available when this PWA is opened in a supported browser over HTTPS:",
-      `<ol class="install-instructions"><li>Open your browser menu.</li><li>Choose <strong>Install app</strong>, <strong>Add to Home screen</strong>, or <strong>Create shortcut</strong>.</li><li>Confirm the installation.</li></ol>`,
-      () => this.closeModal(),
-    );
-    document.getElementById("modal-confirm").textContent = "Done";
-    document.getElementById("modal-cancel").classList.add("hidden");
+  toggleMobileMenu(open) {
+    const sidebar = document.querySelector(".sidebar");
+    const backdrop = document.getElementById("sidebar-backdrop");
+    if (!sidebar) return;
+    const shouldOpen =
+      typeof open === "boolean" ? open : !sidebar.classList.contains("open");
+    sidebar.classList.toggle("open", shouldOpen);
+    backdrop?.classList.toggle("visible", shouldOpen);
+    backdrop?.setAttribute("aria-hidden", shouldOpen ? "false" : "true");
+    document.body.classList.toggle("menu-open", shouldOpen);
   },
 };
 document.addEventListener("DOMContentLoaded", () => App.init());

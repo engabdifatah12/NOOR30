@@ -65,8 +65,7 @@ const App = {
     document
       .getElementById("login-form")
       .addEventListener("submit", (e) => this.login(e));
-    const loginUser = document.getElementById("login-username");
-    if (loginUser) loginUser.addEventListener("input", () => this.updateLoginWelcome());
+
     document
       .getElementById("register-form")
       .addEventListener("submit", (e) => this.register(e));
@@ -188,14 +187,6 @@ const App = {
     this.applyLanguage();
     this.applyThemeToDocument();
     this.updateInstallButton?.();
-    this.updateLoginWelcome();
-  },
-  updateLoginWelcome() {
-    const el = document.getElementById("login-welcome");
-    const input = document.getElementById("login-username");
-    if (!el || !input) return;
-    const name = input.value.trim();
-    el.textContent = name ? `${this.T("welcomeBack")} ${name}` : "";
   },
   showApp() {
     this.state = Storage.load();
@@ -259,7 +250,6 @@ const App = {
     const topbarDay = document.getElementById("topbar-day");
     if (topbarDay) topbarDay.textContent = `${this.T("day")} ${info.day} ${this.T("of")} 30`;
     this.updateInstallButton?.();
-    this.updateLoginWelcome?.();
   },
   toggleLanguage() {
     this.state = Storage.load();
@@ -426,9 +416,10 @@ const App = {
       (a) => a.score(rec) >= 1,
     ).length;
     const greet = this.greeting();
+    const welcomeBack = `${this.T("welcomeBack")}, ${this.escape(this.user.fullName)}`;
     const dateLabel = this.formatDate(selectedDate);
     document.getElementById("page-dashboard").innerHTML =
-      `<div class="welcome"><div><h2>${greet}</h2><p>${this.escape(this.user.fullName)} · ${dateLabel} · ${this.T("day")} ${info.day} ${this.T("of")} 30</p></div></div><div class="grid grid-2"><div class="card"><div class="card-title"><h3>30-Day Challenge</h3><small>${challengeProgress}%</small></div><div class="progress-wrap"><div class="progress-meta"><span>${this.T("day")} ${info.day}</span><span>${info.remaining} ${this.T("remaining")}</span></div><div class="progress"><div class="progress-bar gold" style="width:${challengeProgress}%"></div></div></div></div><div class="card"><div class="card-title"><h3>${selectedDate === Storage.dateKey() ? this.T("today") : dateLabel}</h3><small>${score}%</small></div><div class="progress-wrap"><div class="progress-meta"><span>${complete} ${this.T("completed")}</span><span>${8 - complete} ${this.T("incomplete")}</span></div><div class="progress"><div class="progress-bar success" style="width:${score}%"></div></div></div></div></div><div class="grid grid-4" style="margin-top:16px">${this.activityList()
+      `<div class="welcome"><div><h2>${greet}</h2><p>${welcomeBack} · ${dateLabel} · ${this.T("day")} ${info.day} ${this.T("of")} 30</p></div></div><div class="grid grid-2"><div class="card"><div class="card-title"><h3>30-Day Challenge</h3><small>${challengeProgress}%</small></div><div class="progress-wrap"><div class="progress-meta"><span>${this.T("day")} ${info.day}</span><span>${info.remaining} ${this.T("remaining")}</span></div><div class="progress"><div class="progress-bar gold" style="width:${challengeProgress}%"></div></div></div></div><div class="card"><div class="card-title"><h3>${selectedDate === Storage.dateKey() ? this.T("today") : dateLabel}</h3><small>${score}%</small></div><div class="progress-wrap"><div class="progress-meta"><span>${complete} ${this.T("completed")}</span><span>${8 - complete} ${this.T("incomplete")}</span></div><div class="progress"><div class="progress-bar success" style="width:${score}%"></div></div></div></div></div><div class="grid grid-4" style="margin-top:16px">${this.activityList()
         .map((a) => {
           const s = Math.min(Math.round(a.score(rec) * 100), 100);
           return `<div class="card activity-card"><div class="activity-icon">${a.icon}</div><div><h3>${a.name}</h3><p>${s}% complete</p></div><button class="icon-btn" data-quick="tracker" aria-label="Open ${a.name}">›</button></div>`;
